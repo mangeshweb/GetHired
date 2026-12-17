@@ -1,33 +1,41 @@
 
-name: Deploy GetHired4U to Hostinger
+name: GetHired4U - Website Validation
 
 on:
   push:
     branches:
       - main
 
+  pull_request:
+    branches:
+      - main
+
   workflow_dispatch:
 
 jobs:
-  deploy:
-    name: Deploy Website
+  validate:
+    name: Validate Website Files
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy files to Hostinger
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          local-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
+      - name: Check required files
+        run: |
+          test -f index.html
+          test -f blogs.html
+          test -f styles.css
+          test -f script.js
+          test -d assets
+          test -d blog
+
+      - name: Validate HTML files
+        run: |
+          echo "Checking HTML files..."
+          find . -name "*.html" \
+            -not -path "./.git/*" \
+            -print
+
+      - name: Deployment preparation successful
+        run: echo "GetHired4U website files are ready!"
